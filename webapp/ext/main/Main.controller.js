@@ -5,8 +5,9 @@ sap.ui.define(
         'sap/ui/core/Fragment',
         "sap/ui/core/mvc/Controller",
         "sap/ui/model/json/JSONModel",
+        "sap/ui/core/message/MessageType"
     ],
-    function (PageController, MessageToast, Fragment, Controller, JSONModel) {
+    function (PageController, MessageToast, Fragment, Controller, JSONModel, MessageType) {
         'use strict';
 
         return PageController.extend('fe.fpm.fileupload.ext.main.Main', {
@@ -21,17 +22,20 @@ sap.ui.define(
              * Can be used to modify the View before it is displayed, to bind event handlers and do other one-time initialization.
              * @memberOf fe.fpm.fileupload.ext.main.Main
              */
-            //onInit: function () {
-            //      PageController.prototype.onInit.apply(this, arguments); // needs to be called to properly initialize the page controller
-            //},
+            onInit: function () {
+                  PageController.prototype.onInit.apply(this, arguments); // needs to be called to properly initialize the page controller
+            },
+
+            onFiltersChanged: function () {
+            },
 
             /**
              * Similar to onAfterRendering, but this hook is invoked before the controller's View is re-rendered
              * (NOT before the first rendering! onInit() is used for that one!).
              * @memberOf fe.fpm.fileupload.ext.main.Main
              */
-            onBeforeRendering: function () {
-            },
+            //onBeforeRendering: function () {
+           // },
 
             /**
              * Called when the View has been rendered (so its HTML is part of the document). Post-rendering manipulations of the HTML could be done here.
@@ -109,20 +113,21 @@ sap.ui.define(
                 var oOperation = oModel.bindContext("/ZC_VENDORS_UPLOAD/com.sap.gateway.srvd.zsd_vendor_upload.v0001.uploadFile1(...)");
                 var that = this;
                 //Success function to display success messages from OData Operation
-                var fnSuccess = function () {
+                var fnSuccess = function (oResponse) {
                     this.oGlobalBusyDialog.close();
+                    var oResults = oOperation.getBoundContext().getObject();
 
                     oModel.refresh();
                     var oFilterBar = this.byId("FilterBar");
                     oFilterBar.triggerSearch();
-                    
-                    var oMacroTable = this.byId("LineItemTable");
-                    oMacroTable.addMessage({
-                        description: "Some description",
-                        message: "Some Error",
-                        persistent: true,
-                        type: sap.ui.core.MessageType.Error
-                    });
+
+                    //var oMacroTable = this.byId("LineItemTable");
+                    // oMacroTable.addMessage({
+                    //     description: "Some description",
+                    //     message: "Some Error",
+                    //     persistent: true,
+                    //     type: sap.ui.core.MessageType.Error
+                    // });
 
                     // MessageToast.show("Upload successsful");
                     that._oDialog.close();
@@ -133,13 +138,27 @@ sap.ui.define(
                     that.fileContent = undefined;
                 }.bind(this);
                 //Error function to display error messages from OData Operation
-                var fnError = function () {
-                    MessageToast.show("Error calling the service");
+                var fnError = function (oError) {
+                    this.oGlobalBusyDialog.close();
+                    //MessageToast.show(oError.message);
+
+                    //oModel.refresh();
+                    //var oFilterBar = this.byId("FilterBar");
+                    //oFilterBar.triggerSearch();
+
+                    // MessageToast.show("Upload successsful");
+                    that._oDialog.close();
+                    //Clear the file name from file uploader
+                    var oFileUploader = this.byId("idFileUpload");
+                    oFileUploader.clear();
+                    //that._oDialog.destroy();
+                    that.fileContent = undefined;
                 }.bind(this);
 
                 oOperation.setParameter("MimeType", that.fileType);
                 oOperation.setParameter("FileName", that.fileName);
                 oOperation.setParameter("Attachment", that.fileContent);
+                oOperation.setParameter("TestRun", "X");
 
                 // Execute OData V4 operation i.e a static action to upload the file
                 oOperation.invoke().then(fnSuccess, fnError)
@@ -160,6 +179,7 @@ sap.ui.define(
                     this._oDialog.open(); // Open existing dialog
                 }
             },
+
             onCancelPress: function (oEvent) {
                 this._oDialog.close();
                 //Clear the file name from file uploader
@@ -167,7 +187,32 @@ sap.ui.define(
                 oFileUploader.clear();
                 //that._oDialog.destroy();
                 this.fileContent = undefined;
-            }
+            },
+
+            onProcessAll: function (oEvent) {
+                this.oGlobalBusyDialog.open();
+                var oModel = this.getView().getModel();
+                var oOperation = oModel.bindContext("/ZC_VENDORS_UPLOAD/com.sap.gateway.srvd.zsd_vendor_upload.v0001.processAll(...)");
+                var that = this;
+                //Success function to display success messages from OData Operation
+                var fnSuccess = function (oResponse) {
+                    this.oGlobalBusyDialog.close();
+                    oModel.refresh();
+                    var oFilterBar = this.byId("FilterBar");
+                    oFilterBar.triggerSearch();
+                }.bind(this);
+                //Error function to display error messages from OData Operation
+                var fnError = function (oError) {
+                    MessageToast.show(oError.message);
+                    this.oGlobalBusyDialog.close();
+                    oModel.refresh();
+                    var oFilterBar = this.byId("FilterBar");
+                    oFilterBar.triggerSearch();
+                }.bind(this);
+
+                // Execute OData V4 operation i.e a static action to upload the file
+                oOperation.invoke().then(fnSuccess, fnError)
+            },
         });
     }
 );

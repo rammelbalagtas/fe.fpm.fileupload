@@ -13,14 +13,15 @@
         <f:header>
             <f:DynamicPageHeader id="_IDGenDynamicPageHeader1" pinnable="true">
                 <VBox id="_IDGenVBox1">
-                    <macros:FilterBar metaPath="@com.sap.vocabularies.UI.v1.SelectionFields" id="FilterBar" search=".handlers.onFiltersChanged" filterChanged=".handlers.onFiltersChanged" showClearButton="true"/>
+                    <macros:FilterBar metaPath="@com.sap.vocabularies.UI.v1.SelectionFields" visible="true" id="FilterBar" />
                 </VBox>
             </f:DynamicPageHeader>
         </f:header>
         <f:content>
-            <macros:Table metaPath="@com.sap.vocabularies.UI.v1.LineItem" readOnly="true" id="LineItemTable" filterBar="FilterBar" type="ResponsiveTable" enableSelectAll="true" selectionMode="ForceMulti">
+            <macros:Table metaPath="@com.sap.vocabularies.UI.v1.LineItem" id="LineItemTable" filterBar="FilterBar" type="ResponsiveTable">
                 <macros:actions>
                     <macrosTable:Action key="uploadFile1" text="Upload" press=".onPressUpload" placement="After" requiresSelection="false" id="UploadFile"/>
+                    <macrosTable:Action key="ProcessAll" text="Process All" press=".onProcessAll" placement="After" requiresSelection="false" id="ProcessAll"/>
                 </macros:actions>
             </macros:Table>
         </f:content>

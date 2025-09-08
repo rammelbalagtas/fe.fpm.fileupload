@@ -115,5 +115,12 @@
       }
     }
   },
-  "sap.fiori": {}
+  "sap.fiori": {},
+  "sap.fe": {
+    "app": {
+      "hideDraft": {
+        "enabled": true
+      }
+    }
+  }
 }

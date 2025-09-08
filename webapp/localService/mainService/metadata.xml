@@ -83,6 +83,8 @@
                 <Property Name="Company" Type="Edm.String" Nullable="false" MaxLength="100"/>
                 <Property Name="Email" Type="Edm.String" Nullable="false" MaxLength="100"/>
                 <Property Name="Phone" Type="Edm.String" Nullable="false" MaxLength="100"/>
+                <Property Name="Message" Type="Edm.String" Nullable="false" MaxLength="200"/>
+                <Property Name="Processed" Type="Edm.Boolean" Nullable="false"/>
                 <Property Name="Localcreatedby" Type="Edm.String" Nullable="false" MaxLength="12"/>
                 <Property Name="Localcreatedat" Type="Edm.DateTimeOffset" Precision="7"/>
                 <Property Name="Locallastchangedby" Type="Edm.String" Nullable="false" MaxLength="12"/>
@@ -93,7 +95,6 @@
                 <Property Name="DraftEntityLastChangeDateTime" Type="Edm.DateTimeOffset" Precision="7"/>
                 <Property Name="HasActiveEntity" Type="Edm.Boolean" Nullable="false"/>
                 <Property Name="IsActiveEntity" Type="Edm.Boolean" Nullable="false"/>
-                <Property Name="__EntityControl" Type="com.sap.gateway.srvd.zsd_vendor_upload.v0001.EntityControl"/>
                 <Property Name="__OperationControl" Type="com.sap.gateway.srvd.zsd_vendor_upload.v0001.ZC_VENDORS_UPLOADOperationControl"/>
                 <Property Name="SAP__Messages" Type="Collection(com.sap.gateway.srvd.zsd_vendor_upload.v0001.SAP__Message)" Nullable="false"/>
                 <NavigationProperty Name="DraftAdministrativeData" Type="com.sap.gateway.srvd.zsd_vendor_upload.v0001.I_DraftAdministrativeDataType"/>
@@ -101,10 +102,6 @@
             </EntityType>
             <ComplexType Name="ZC_VENDORS_UPLOADOperationControl">
                 <Property Name="Edit" Type="Edm.Boolean" Nullable="false"/>
-            </ComplexType>
-            <ComplexType Name="EntityControl">
-                <Property Name="Deletable" Type="Edm.Boolean" Nullable="false"/>
-                <Property Name="Updatable" Type="Edm.Boolean" Nullable="false"/>
             </ComplexType>
             <ComplexType Name="SAP__Message">
                 <Property Name="code" Type="Edm.String" Nullable="false"/>
@@ -118,11 +115,15 @@
             <Action Name="Resume" IsBound="true">
                 <Parameter Name="_it" Type="com.sap.gateway.srvd.zsd_vendor_upload.v0001.ZC_VENDORS_UPLOADType" Nullable="false"/>
             </Action>
+            <Action Name="processAll" IsBound="true">
+                <Parameter Name="_it" Type="Collection(com.sap.gateway.srvd.zsd_vendor_upload.v0001.ZC_VENDORS_UPLOADType)" Nullable="false"/>
+            </Action>
             <Action Name="uploadFile1" IsBound="true">
                 <Parameter Name="_it" Type="Collection(com.sap.gateway.srvd.zsd_vendor_upload.v0001.ZC_VENDORS_UPLOADType)" Nullable="false"/>
                 <Parameter Name="Attachment" Type="Edm.Binary" Nullable="false"/>
                 <Parameter Name="MimeType" Type="Edm.String" Nullable="false"/>
                 <Parameter Name="FileName" Type="Edm.String" Nullable="false"/>
+                <Parameter Name="TestRun" Type="Edm.String" Nullable="false"/>
             </Action>
             <Action Name="Discard" IsBound="true">
                 <Parameter Name="_it" Type="com.sap.gateway.srvd.zsd_vendor_upload.v0001.ZC_VENDORS_UPLOADType" Nullable="false"/>
@@ -144,6 +145,7 @@
                 <Parameter Name="Attachment" Type="Edm.Binary" Nullable="false"/>
                 <Parameter Name="MimeType" Type="Edm.String" Nullable="false"/>
                 <Parameter Name="FileName" Type="Edm.String" Nullable="false"/>
+                <Parameter Name="TestRun" Type="Edm.String" Nullable="false"/>
                 <ReturnType Type="Collection(com.sap.gateway.srvd.zsd_vendor_upload.v0001.ZC_VENDORS_UPLOADType)" Nullable="false"/>
             </Action>
             <EntityContainer Name="Container">
@@ -244,6 +246,7 @@
                 </Annotation>
             </Annotations>
             <Annotations Target="SAP__self.ZC_VENDORS_UPLOADType/Id">
+                <Annotation Term="SAP__common.Label" String="Vendor ID"/>
                 <Annotation Term="SAP__core.Computed"/>
                 <Annotation Term="SAP__common.IsDigitSequence"/>
             </Annotations>
@@ -294,11 +297,6 @@
                 <Annotation Term="SAP__common.Label" String="Is active"/>
                 <Annotation Term="SAP__common.QuickInfo" String="Draft - Indicator - Is active document"/>
             </Annotations>
-            <Annotations Target="SAP__self.ZC_VENDORS_UPLOADType/__EntityControl">
-                <Annotation Term="SAP__core.Computed"/>
-                <Annotation Term="SAP__UI.HiddenFilter"/>
-                <Annotation Term="SAP__UI.Hidden"/>
-            </Annotations>
             <Annotations Target="SAP__self.ZC_VENDORS_UPLOADType/__OperationControl">
                 <Annotation Term="SAP__core.Computed"/>
                 <Annotation Term="SAP__UI.HiddenFilter"/>
@@ -335,7 +333,6 @@
                         </PropertyValue>
                         <PropertyValue Property="NonFilterableProperties">
                             <Collection>
-                                <PropertyPath>__EntityControl</PropertyPath>
                                 <PropertyPath>__OperationControl</PropertyPath>
                             </Collection>
                         </PropertyValue>
@@ -345,16 +342,24 @@
                     <Record>
                         <PropertyValue Property="NonSortableProperties">
                             <Collection>
-                                <PropertyPath>__EntityControl</PropertyPath>
                                 <PropertyPath>__OperationControl</PropertyPath>
                             </Collection>
                         </PropertyValue>
                     </Record>
                 </Annotation>
+                <Annotation Term="SAP__capabilities.InsertRestrictions">
+                    <Record>
+                        <PropertyValue Property="Insertable" Bool="false"/>
+                    </Record>
+                </Annotation>
+                <Annotation Term="SAP__capabilities.DeleteRestrictions">
+                    <Record>
+                        <PropertyValue Property="Deletable" Bool="false"/>
+                    </Record>
+                </Annotation>
                 <Annotation Term="SAP__capabilities.UpdateRestrictions">
                     <Record>
-                        <PropertyValue Property="DeltaUpdateSupported" Bool="true"/>
-                        <PropertyValue Property="Updatable" Path="__EntityControl/Updatable"/>
+                        <PropertyValue Property="Updatable" Bool="false"/>
                         <PropertyValue Property="NonUpdatableNavigationProperties">
                             <Collection>
                                 <PropertyPath>DraftAdministrativeData</PropertyPath>
@@ -366,16 +371,6 @@
                                 <PropertyValue Property="SelectSupported" Bool="true"/>
                             </Record>
                         </PropertyValue>
-                    </Record>
-                </Annotation>
-                <Annotation Term="SAP__capabilities.DeepUpdateSupport">
-                    <Record>
-                        <PropertyValue Property="ContentIDSupported" Bool="true"/>
-                    </Record>
-                </Annotation>
-                <Annotation Term="SAP__capabilities.DeleteRestrictions">
-                    <Record>
-                        <PropertyValue Property="Deletable" Path="__EntityControl/Deletable"/>
                     </Record>
                 </Annotation>
             </Annotations>
@@ -392,7 +387,6 @@
                 <Annotation Term="SAP__UI.Facets">
                     <Collection>
                         <Record Type="SAP__UI.CollectionFacet">
-                            <PropertyValue Property="Label" String="Parameters"/>
                             <PropertyValue Property="ID" String="Parameters"/>
                             <PropertyValue Property="Facets">
                                 <Collection/>
@@ -403,7 +397,6 @@
                 <Annotation Term="SAP__UI.LineItem">
                     <Collection>
                         <Record Type="SAP__UI.DataField">
-                            <PropertyValue Property="Label" String="Vendor ID"/>
                             <PropertyValue Property="Value" Path="Id"/>
                         </Record>
                         <Record Type="SAP__UI.DataField">
@@ -418,6 +411,19 @@
                             <PropertyValue Property="Label" String="Phone Number"/>
                             <PropertyValue Property="Value" Path="Phone"/>
                         </Record>
+                        <Record Type="SAP__UI.DataField">
+                            <PropertyValue Property="Label" String="Message"/>
+                            <PropertyValue Property="Value" Path="Message"/>
+                        </Record>
+                        <Record Type="SAP__UI.DataField">
+                            <PropertyValue Property="Label" String="Processed"/>
+                            <PropertyValue Property="Value" Path="Processed"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+                <Annotation Term="SAP__UI.SelectionFields">
+                    <Collection>
+                        <PropertyPath>Id</PropertyPath>
                     </Collection>
                 </Annotation>
                 <Annotation Term="SAP__common.Messages" Path="SAP__Messages"/>
@@ -536,20 +542,14 @@
             <Annotations Target="SAP__self.I_DraftAdministrativeDataType/LastChangeDateTime">
                 <Annotation Term="SAP__common.Label" String="Draft Last Changed On"/>
             </Annotations>
+            <Annotations Target="SAP__self.ZC_VENDORS_UPLOADType/Processed">
+                <Annotation Term="SAP__common.Label" String="Truth Value"/>
+                <Annotation Term="SAP__common.QuickInfo" String="Truth Value: True/False"/>
+            </Annotations>
             <Annotations Target="SAP__self.ZC_VENDORS_UPLOADOperationControl/Edit">
                 <Annotation Term="SAP__common.Label" String="Dyn. Action Control"/>
                 <Annotation Term="SAP__common.Heading" String="Dynamic Action Control"/>
                 <Annotation Term="SAP__common.QuickInfo" String="Dynamic Action Property"/>
-            </Annotations>
-            <Annotations Target="SAP__self.EntityControl/Deletable">
-                <Annotation Term="SAP__common.Label" String="Dyn. Method Control"/>
-                <Annotation Term="SAP__common.Heading" String="Dynamic Method Control"/>
-                <Annotation Term="SAP__common.QuickInfo" String="Dynamic Method Property"/>
-            </Annotations>
-            <Annotations Target="SAP__self.EntityControl/Updatable">
-                <Annotation Term="SAP__common.Label" String="Dyn. Method Control"/>
-                <Annotation Term="SAP__common.Heading" String="Dynamic Method Control"/>
-                <Annotation Term="SAP__common.QuickInfo" String="Dynamic Method Property"/>
             </Annotations>
         </Schema>
     </edmx:DataServices>

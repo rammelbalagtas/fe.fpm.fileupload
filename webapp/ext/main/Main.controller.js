@@ -23,7 +23,8 @@ sap.ui.define(
              * @memberOf fe.fpm.fileupload.ext.main.Main
              */
             onInit: function () {
-                  PageController.prototype.onInit.apply(this, arguments); // needs to be called to properly initialize the page controller
+                debugger;
+                PageController.prototype.onInit.apply(this, arguments); // needs to be called to properly initialize the page controller
             },
 
             onFiltersChanged: function () {
@@ -34,8 +35,10 @@ sap.ui.define(
              * (NOT before the first rendering! onInit() is used for that one!).
              * @memberOf fe.fpm.fileupload.ext.main.Main
              */
-            //onBeforeRendering: function () {
-           // },
+            onBeforeRendering: function () {
+                debugger;
+                this.deletePreviousUpload();
+             },
 
             /**
              * Called when the View has been rendered (so its HTML is part of the document). Post-rendering manipulations of the HTML could be done here.
@@ -53,6 +56,22 @@ sap.ui.define(
             //  onExit: function() {
             //
             //  }
+            deletePreviousUpload: function () {
+                this.oGlobalBusyDialog.open();
+                var oModel = this.getView().getModel();
+                var oOperation = oModel.bindContext("/ZC_VENDORS_UPLOAD/com.sap.gateway.srvd.zsd_vendor_upload.v0001.deletePreviousRecords(...)");
+                //Success function to display success messages from OData Operation
+                var fnSuccess = function (oResponse) {
+                    this.oGlobalBusyDialog.close();
+                }.bind(this);
+                //Error function to display error messages from OData Operation
+                var fnError = function (oError) {
+                    this.oGlobalBusyDialog.close();
+                }.bind(this);
+                // Execute OData V4 operation i.e a static action to upload the file
+                oOperation.invoke().then(fnSuccess, fnError)
+            },
+
             onUploadComplete: function (oEvent) {
                 // Please note that the event response should be taken from the event parameters but for our test example, it is hardcoded.
                 var sResponse = "File upload complete. Status: 200",
@@ -108,7 +127,7 @@ sap.ui.define(
                 });
             },
 
-            callODataFunction: function (that) {
+            callODataFunction: function () {
                 var oModel = this.getView().getModel();
                 var oOperation = oModel.bindContext("/ZC_VENDORS_UPLOAD/com.sap.gateway.srvd.zsd_vendor_upload.v0001.uploadFile1(...)");
                 var that = this;

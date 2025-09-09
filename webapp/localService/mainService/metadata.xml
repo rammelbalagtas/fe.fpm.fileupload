@@ -140,6 +140,9 @@
                 <Parameter Name="_it" Type="com.sap.gateway.srvd.zsd_vendor_upload.v0001.ZC_VENDORS_UPLOADType" Nullable="false"/>
                 <ReturnType Type="com.sap.gateway.srvd.zsd_vendor_upload.v0001.ZC_VENDORS_UPLOADType" Nullable="false"/>
             </Action>
+            <Action Name="deletePreviousRecords" IsBound="true">
+                <Parameter Name="_it" Type="Collection(com.sap.gateway.srvd.zsd_vendor_upload.v0001.ZC_VENDORS_UPLOADType)" Nullable="false"/>
+            </Action>
             <Action Name="uploadFile2" EntitySetPath="_it" IsBound="true">
                 <Parameter Name="_it" Type="Collection(com.sap.gateway.srvd.zsd_vendor_upload.v0001.ZC_VENDORS_UPLOADType)" Nullable="false"/>
                 <Parameter Name="Attachment" Type="Edm.Binary" Nullable="false"/>
